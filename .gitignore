@@ -11,9 +11,9 @@ dist/
 venv/
 
 # Project outputs
-data/
-results.tsv
-run.log
+# data/
+# results.tsv
+# run.log
 
 # Tool caches
 .pytest_cache/
