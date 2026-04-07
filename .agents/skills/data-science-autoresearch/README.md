@@ -2,6 +2,8 @@
 
 Design autonomous AI research systems that iteratively improve ML models through automated experimentation.
 
+The skill should generate not only `prepare.py`, `train.py`, and `program.md`, but also a consistent execution layer: a blessed experiment runner plus repo-level instructions that keep autonomous work on the logged path.
+
 ## Example Prompts
 
 ### Full system design (end-to-end)

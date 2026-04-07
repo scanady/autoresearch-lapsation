@@ -14,6 +14,11 @@ venv/
 # data/
 # results.tsv
 # run.log
+# data/insurance-lapse-autoresearch/
+# output/insurance-lapse-autoresearch/eda/
+# output/insurance-lapse-autoresearch/monitoring/
+# output/insurance-lapse-autoresearch/checkpoints/
+# output/insurance-lapse-autoresearch/run.log
 
 # Tool caches
 .pytest_cache/

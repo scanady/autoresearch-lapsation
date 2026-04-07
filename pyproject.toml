@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "insurance-lapse-autoresearch"
+version = "0.1.0"
+description = "Autoresearch workflow for predicting life insurance customer lapsation."
+requires-python = ">=3.13"
+dependencies = [
+  "joblib>=1.5",
+  "matplotlib>=3.10",
+  "numpy>=2.3",
+  "pandas>=2.3",
+  "scikit-learn>=1.7",
+]
+
+[project.scripts]
+prepare-lapse-data = "insurance_lapse_autoresearch.prepare:main"
+train-lapse-model = "insurance_lapse_autoresearch.train:main"
+run-lapse-experiment = "insurance_lapse_autoresearch.run_experiment:main"
+visualize-lapse-results = "insurance_lapse_autoresearch.visualize_results:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

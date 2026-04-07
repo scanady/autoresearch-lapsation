@@ -13,6 +13,8 @@ The program file (`program.md`) is the agent's operating manual. It tells the au
 
 The program file is written by the human (with this skill's help) and remains fixed during the autonomous run. The agent reads it at the start and follows it as its loop protocol.
 
+For reliable behavior, the program file should not stand alone. Pair it with a blessed experiment runner and workspace-level customization so the process is enforced by the repo, not just described in markdown.
+
 ## Program File Structure
 
 ### 1. Project Context
@@ -34,10 +36,11 @@ Step-by-step instructions for initializing a new experiment run:
 1. **Agree on a run tag** — Propose a tag based on the current date (e.g., `apr5`)
 2. **Create the branch** — `git checkout -b autoresearch/<tag>` from main
 3. **Read in-scope files** — List exactly which files the agent should read for context (including `output/[slug]/` preparation artifacts)
-4. **Verify data exists** — Check that cached data is present in `data/[slug]/`; if not, tell the human to run prepare
-5. **Initialize results log** — Create `output/[slug]/results.jsonl` (empty file)
-6. **Establish baseline** — Run the training script unmodified and record the baseline metric
-7. **Confirm and go** — Report setup status and begin the loop
+4. **Verify enforcement artifacts exist** — Confirm the blessed runner, workspace instructions, and any file-specific instructions are present
+5. **Verify data exists** — Check that cached data is present in `data/[slug]/`; if not, tell the human to run prepare
+6. **Initialize results log** — Create `output/[slug]/results.jsonl` (empty file)
+7. **Establish baseline** — Run the blessed experiment command unmodified and record the baseline metric
+8. **Confirm and go** — Report setup status and begin the loop
 
 ### 3. Scope Definition
 
@@ -69,14 +72,34 @@ LOOP FOREVER:
 1. Check current git state (branch, commit)
 2. Modify src/[slug]/train.py with an experimental idea
 3. git commit with descriptive message
-4. Run training: `python src/[slug]/train.py > output/[slug]/run.log 2>&1`
-5. Extract results: `grep "^primary_metric:\|^peak_vram_mb:" output/[slug]/run.log`
+4. Run the blessed experiment command: `python -m [slug].run_experiment --description "<idea>"`
+5. Extract results from `output/[slug]/results.jsonl` and, when needed, inspect `output/[slug]/run.log`
 6. If grep output is empty → crash. Read `tail -n 50 output/[slug]/run.log` for stack trace
 7. Record results in output/[slug]/results.jsonl
 8. If metric improved → keep changes (advance the branch)
 9. If metric equal or worse → `git reset --hard` to previous commit
 10. Continue to next experiment
 ```
+
+### 4.5. Execution Wrapper And Enforcement
+
+Prefer a dedicated runner over calling `train.py` directly.
+
+**Runner responsibilities:**
+- Execute exactly one experiment
+- Write `run.log`
+- Append one result row on success or crash
+- Record provenance fields such as runner name, git commit, branch, timestamp, and train-script hash when practical
+- Refresh visualizations or other monitoring outputs after the run
+
+**Repo-level enforcement artifacts:**
+- Workspace instructions (`copilot-instructions.md` or `AGENTS.md`) that say only the blessed runner may execute experiments
+- File-specific instructions for `train.py` that forbid side probes and require one coherent change per run
+- Optional hooks that block known bad patterns such as direct `train.py` execution or inline Python probing during autoresearch
+
+**Direct-run policy:**
+- If `train.py` remains executable, require an explicit `--allow-direct-run` style override for manual debugging
+- The autonomous loop should never use that override
 
 ### 5. Decision Criteria
 
@@ -252,3 +275,4 @@ If you run out of ideas:
 - **No baseline**: Without a baseline, the agent cannot assess relative improvement.
 - **Optimistic time budget**: If training takes 4:58 with the baseline, the agent has no room for larger models. Leave headroom.
 - **Forgetting the log format**: Without a structured results log, the agent's experiment history is lost.
+- **Side probes**: Inline Python or shell metric checks outside the blessed runner create unlogged decision paths and eventually break trust in the experiment history.

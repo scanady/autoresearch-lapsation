@@ -1,0 +1,51 @@
+{
+  "categorical_features": [
+    "channel1",
+    "channel2",
+    "channel3",
+    "sex",
+    "policy_type_1",
+    "policy_type_2",
+    "policy_type_3",
+    "payment_mode",
+    "non_lapse_guaranteed",
+    "full_benefit_flag",
+    "issue_year",
+    "issue_month",
+    "issue_quarter",
+    "age_band",
+    "channel_signature",
+    "policy_type_signature"
+  ],
+  "numeric_features": [
+    "entry_age",
+    "benefit",
+    "substandard_risk",
+    "number_of_advance_premium",
+    "initial_benefit",
+    "policy_year_decimal",
+    "policy_year",
+    "premium",
+    "benefit_missing_flag",
+    "premium_missing_flag",
+    "policy_months_in_force",
+    "advance_premium_flag",
+    "substandard_flag",
+    "has_initial_benefit",
+    "premium_per_1k_benefit",
+    "benefit_change_ratio"
+  ],
+  "target_column": "target_lapse",
+  "positive_status": "Lapse",
+  "primary_metric_weights": {
+    "auc_roc": 0.7,
+    "precision_at_top_decile": 0.3
+  },
+  "top_decile_fraction": 0.1,
+  "validation_fraction": 0.2,
+  "random_seed": 42,
+  "imputations": {
+    "benefit_median": 12000.0,
+    "premium_median": 432.0
+  }
+}

@@ -4,7 +4,7 @@ description: "Design autonomous AI research systems inspired by Karpathy's autor
 license: MIT
 metadata:
   author: forge-agents
-  version: "1.0.0"
+  version: "1.1.0"
   domain: data-ml
   triggers: autoresearch, autonomous research, autonomous training, self-improving model, iterative model training, experiment loop, automated ML research, model evaluation harness, training pipeline design, autonomous AI experiments, autoresearch framework, research automation, ML experiment design
   role: expert
@@ -51,6 +51,9 @@ The autoresearch pattern is built on a simple but powerful loop:
 1. **prepare script** — Fixed data prep, tokenizer, dataloader, evaluation function. Read-only to the agent.
 2. **train script** — The single file the agent edits. Contains model, optimizer, and training loop. Everything is fair game.
 3. **program file** — Agent instructions. Written by the human. Defines scope, constraints, metrics, and the experiment loop protocol.
+
+**For robust real-world use, add a fourth layer:**
+4. **runner and enforcement artifacts** — A single blessed experiment entrypoint (for example `src/[slug]/run_experiment.py`) plus workspace instructions and, when available, hooks. This layer exists to keep the agent on the rails: no side probes, no silent metric checks outside the log, and no ambiguity about how an experiment is launched.
 
 ## Core Workflow
 
@@ -213,6 +216,26 @@ Load `references/program-design.md` for agent instruction patterns.
 - Circuit breakers: automated detection of pathological states (consecutive crashes, plateau, resource exhaustion)
 - Convergence detection: statistical plateau detection with escalation strategies
 
+### Phase 5.5: Process Consistency Enforcement
+
+Design the enforcement layer that makes the program file operational instead of merely aspirational.
+
+**Required outputs:**
+- **Blessed runner**: a single experiment command such as `python -m [slug].run_experiment --description "..."` that becomes the only supported path for logged runs
+- **Direct-run guard**: `train.py` should require an explicit override flag or environment variable for manual debugging so autonomous work does not casually bypass the runner
+- **Workspace instructions**: a `copilot-instructions.md` or `AGENTS.md` file that says the process itself is part of the project and prohibits side probes during autoresearch
+- **File-specific instructions**: an `.instructions.md` file scoped to `src/[slug]/train.py` that reinforces one-change-per-experiment and runner-only execution
+- **Optional hooks**: if the environment supports hooks, provide a blocking rule for known bad patterns such as direct `train.py` runs or inline Python probes during autoresearch
+
+**What the runner must do:**
+- Launch exactly one logged experiment
+- Write or overwrite `output/[slug]/run.log`
+- Append one row to `output/[slug]/results.jsonl` on success and on crash
+- Stamp provenance fields such as runner name, git commit, branch, timestamp, and train-script hash when practical
+- Refresh monitoring artifacts after each run
+
+**Design principle:** skill text and markdown instructions are advisory. If you want a process that stays consistent, you must create artifacts that make the correct path the default and the incorrect path inconvenient or blocked.
+
 ### Phase 6: Observability & Monitoring Setup
 
 Design the monitoring infrastructure that makes the autonomous loop transparent and manageable. Without observability, you cannot tell if the loop is making progress, wasting compute, or failing silently.
@@ -246,9 +269,12 @@ Assemble all components and verify the system works end-to-end before handing it
 **Validation checklist:**
 - [ ] prepare script runs without errors and produces training data + tokenizer
 - [ ] train script runs within the time budget and produces the primary metric
+- [ ] blessed runner executes one complete logged experiment end-to-end
+- [ ] direct invocation of `train.py` is blocked or clearly marked as manual-debug-only
 - [ ] Evaluation function is deterministic (same model → same score every time)
 - [ ] Baseline result is recorded
 - [ ] Program file has clear scope boundaries (what's modifiable vs. read-only)
+- [ ] Workspace instructions or equivalent customization file exists and points to the blessed runner
 - [ ] Results logging format is defined and the first row (baseline) is recorded
 - [ ] Git branching strategy is documented
 - [ ] The agent can run one complete loop: modify → train → evaluate → log
@@ -285,6 +311,9 @@ Load detailed guidance based on context:
 - Make the evaluation function deterministic — same model state must always produce the same metric value
 - Keep `src/[slug]/prepare.py` strictly read-only to the agent — it is the fixed ground truth
 - Confine all agent-modifiable code to `src/[slug]/train.py`
+- Generate a single blessed experiment command and make the program file refer only to that command
+- Create an execution wrapper that logs run metadata, captures crashes, and refreshes monitoring artifacts
+- Emit workspace-level instructions or equivalent customization that explicitly forbids side probes and points the agent to the blessed runner
 - Include a simplicity criterion in the program file — complexity costs must be weighed against metric gains
 - Set a fixed time budget per experiment so results are comparable regardless of what the agent changes
 - Design the baseline to be functional but not optimized — it should leave room for the agent to improve
@@ -296,6 +325,7 @@ Load detailed guidance based on context:
 - Maintain a decision log capturing rationale (not just outcomes) for every major design choice
 - Include a checkpoint management strategy — save best model, current model, and periodic snapshots with disk budgets
 - Design a visualization script for results.jsonl — data that is logged but never visualized is data that is ignored
+- Stamp each logged result with enough provenance to audit how the run was launched and which code produced it, when practical
 - Evaluate fairness metrics for models that affect people — identify protected attributes, measure demographic parity or equalized odds as secondary metrics
 
 ### MUST NOT DO
@@ -307,6 +337,7 @@ Load detailed guidance based on context:
 - Use subjective or human-judged metrics as the primary optimization target — the metric must be automatically computable
 - Skip the baseline run — every experiment run must be compared against an established baseline
 - Design experiments without a results logging schema — untracked experiments are wasted compute
+- Tell the agent to use ad hoc shell probes, inline Python snippets, or off-log metric checks to choose ideas during autoresearch
 - Bundle multiple problems into one autoresearch system — each system optimizes for exactly one metric
 - Hardcode hyperparameters in `src/[slug]/prepare.py` that should be experimentable — anything the agent should tune belongs in `src/[slug]/train.py`
 - Let the agent modify data cleansing logic or domain feature definitions — these are fixed decisions from Phase 0
@@ -315,6 +346,7 @@ Load detailed guidance based on context:
 - Omit the assumptions register — assumptions that are not documented cannot be validated or challenged
 - Let documentation artifacts go stale — the decision log and assumptions register must be updated as new decisions are made
 - Skip the environment manifest — without exact environment specs, results cannot be reproduced
+- Rely on the skill text alone to enforce discipline when workspace customizations, wrappers, or hooks can make the correct behavior explicit
 
 ## Output Deliverables
 
@@ -325,14 +357,17 @@ When the design is complete, produce:
 3. **Evaluation Specification** — Primary metric definition, secondary metrics, evaluation function pseudocode, validation data strategy
 4. **Prepare Script** (`src/[slug]/prepare.py`) — Complete data pipeline, cleansing transforms, domain features, dataloader, evaluation harness, and fixed constants
 5. **Training Script** (`src/[slug]/train.py`) — Baseline model architecture, optimizer, training loop with all experimentable knobs clearly marked
-6. **Agent Program** (`src/[slug]/program.md`) — Full agent instructions: setup protocol, scope, experiment loop, logging format, decision criteria, autonomy rules
-7. **Results Schema** — Column definitions for experiment tracking (commit, metric, resource usage, status, description)
-8. **Quick Start Guide** — Step-by-step instructions to initialize and launch the autonomous research loop
-9. **Assumptions Register** (`output/[slug]/assumptions-register.md`) — Documented assumptions, risk-if-wrong, validation status
-10. **Decision Log** (`output/[slug]/decision-log.md`) — Rationale for every major design decision across all phases
-11. **Data Manifest** (`output/[slug]/data-manifest.md`) — Data sources, checksums, provenance, transform lineage
-12. **Environment Manifest** (`output/[slug]/environment-manifest.json`) — Full reproducibility specification
-13. **Visualization Script** (`src/[slug]/visualize_results.py`) — Generates monitoring charts from results.jsonl
+6. **Experiment Runner** (`src/[slug]/run_experiment.py`) — The blessed entrypoint that executes exactly one experiment, writes `run.log`, logs results, records provenance, and handles crashes
+7. **Agent Program** (`src/[slug]/program.md`) — Full agent instructions: setup protocol, scope, experiment loop, logging format, decision criteria, autonomy rules
+8. **Workspace Instructions** (`.github/copilot-instructions.md` or `AGENTS.md`) — Always-on repository guidance that states the process, the blessed runner, and the no-side-probe rule
+9. **File-Specific Process Instructions** (`.github/instructions/autoresearch-process.instructions.md`) — Targeted guidance for `train.py` work so the agent follows one-change-per-run discipline
+10. **Results Schema** — Column definitions for experiment tracking (commit, metric, resource usage, status, description, provenance)
+11. **Quick Start Guide** — Step-by-step instructions to initialize and launch the autonomous research loop
+12. **Assumptions Register** (`output/[slug]/assumptions-register.md`) — Documented assumptions, risk-if-wrong, validation status
+13. **Decision Log** (`output/[slug]/decision-log.md`) — Rationale for every major design decision across all phases
+14. **Data Manifest** (`output/[slug]/data-manifest.md`) — Data sources, checksums, provenance, transform lineage
+15. **Environment Manifest** (`output/[slug]/environment-manifest.json`) — Full reproducibility specification
+16. **Visualization Script** (`src/[slug]/visualize_results.py`) — Generates monitoring charts from results.jsonl
 
 ### Output File Structure
 
