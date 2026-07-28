@@ -1,0 +1,20 @@
+# Scope Policy
+# Defines what the evolution process may and may not change.
+
+mutable_paths:
+  # List of file paths or glob patterns that candidates may modify
+  # Example:
+  # - "src/module.py"
+  # - "src/utils/*.py"
+  []
+
+protected_paths:
+  # List of file paths or glob patterns that must never be modified
+  - ".evolve/"
+  - ".git/"
+  - "tests/"
+  # Add evaluators, benchmarks, and other critical paths
+
+max_changed_files: 5
+max_diff_lines: 250
+allow_new_dependencies: false

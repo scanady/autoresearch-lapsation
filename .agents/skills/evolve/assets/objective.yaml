@@ -1,0 +1,35 @@
+# Primary Objective Definition
+# Customize this for your repository's optimization target.
+
+name: ""
+description: ""
+
+primary_metric:
+  name: ""
+  command: ""
+  result_path: ""
+  result_key: ""
+  direction: minimize  # or maximize
+  unit: ""
+
+minimum_improvement_percent: 2
+
+hard_gates:
+  - name: tests_pass
+    command: ""
+    expected: exit_code_0
+    description: "All tests must pass"
+
+guardrails: []
+# Example:
+# - name: training_time
+#   metric: duration_seconds
+#   direction: minimize
+#   maximum_degradation_percent: 50
+
+secondary_metrics: []
+# Example:
+# - name: memory_usage
+#   command: ""
+#   direction: minimize
+#   unit: "MB"

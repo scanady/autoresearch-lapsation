@@ -1,0 +1,19 @@
+# Evaluator Definition Template
+# Copy and customize for each evaluator.
+
+name: ""
+type: gate  # gate | metric | check
+description: ""
+
+command: ""
+# For metric evaluators:
+# result_path: "output.json"
+# result_key: "metric_value"
+# direction: minimize | maximize
+# unit: ""
+# repeated_trials: 3
+
+timeout_minutes: 10
+stage: correctness  # configuration | policy | syntax | static | focused_test | correctness | focused_benchmark | regression_benchmark | confirmation
+
+expected: exit_code_0  # For gate evaluators

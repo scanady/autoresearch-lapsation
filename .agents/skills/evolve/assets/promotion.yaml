@@ -1,0 +1,16 @@
+# Promotion Policy
+
+create_candidate_branch: true
+create_pull_request: false
+automatically_merge: false
+require_human_review: true
+
+branch_prefix: "evolve"
+
+confirmation:
+  # Re-run all evaluators before promotion
+  run_all_evaluators: true
+  # Number of confirmation trials
+  trials: 3
+  # Maximum acceptable variance in confirmation
+  maximum_variance_percent: 3

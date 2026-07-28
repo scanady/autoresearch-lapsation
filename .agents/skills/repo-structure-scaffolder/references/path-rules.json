@@ -1,0 +1,211 @@
+{
+  "version": "2.3.0",
+  "lastUpdated": "2026-07-19",
+  "starter_shell": {
+    "description": "Minimal committed baseline required in all repositories",
+    "paths": [
+      "README.md",
+      "{project-name}.code-workspace",
+      ".gitignore",
+      ".agents/.gitkeep",
+      ".agents/skills/.gitkeep",
+      ".github/.gitkeep",
+      ".github/copilot-instructions.md",
+      "docs/.gitkeep",
+      "docs/index.md"
+    ]
+  },
+  "root_files": {
+    "README.md": "Main project overview, getting started guidance, and navigation.",
+    "CONTRIBUTING.md": "Contribution workflow, branch strategy, pull request expectations, coding expectations.",
+    "LICENSE": "Project license.",
+    "LICENSE_EE": "Enterprise or commercial license terms, when the project uses a dual-license or enterprise-license model.",
+    "LICENSE_NOTICE.md": "Human-readable summary of the repository's license structure and contact path.",
+    "SECURITY.md": "Security policy, reporting process, and supported versions.",
+    "CHANGELOG.md": "Notable changes by version or release.",
+    ".gitignore": "Files and folders excluded from version control.",
+    "{project-name}.code-workspace": "VS Code workspace file for opening the project root with shared workspace settings.",
+    ".env.example": "Example environment variables.",
+    "package.json": "Project manifest (single-module projects).",
+    "pyproject.toml": "Python project manifest.",
+    "go.mod": "Go project manifest.",
+    "Cargo.toml": "Rust project manifest.",
+    "pom.xml": "Maven project manifest.",
+    "Dockerfile": "Container definition (simple single-service projects).",
+    "docker-compose.yml": "Container orchestration (simple single-service projects)."
+  },
+  "root_directories": {
+    ".github": "GitHub-native workflows, Copilot instructions, prompts, agents, skills, templates.",
+    ".agents": "Reusable cross-project agent assets.",
+    "docs": "Documentation, standards, templates, decisions, references, and generated durable docs.",
+    "src": "Source code.",
+    "bin": "Runtime entry points, command-line tools, or executable wrappers.",
+    "scripts": "Development, build, setup, generation, and maintenance scripts.",
+    "infrastructure": "Infrastructure-as-code, container, and deployment infrastructure.",
+    "output": "Local generated output.",
+    "scratchpad": "Temporary working material."
+  },
+  "docs_structure": {
+    "docs/index.md": "Documentation landing page and navigation map.",
+    "docs/glossary.md": "Shared terminology, acronyms, and definitions.",
+    "docs/design": "Higher-level design principles and quality expectations.",
+    "docs/product": "Product vision, roadmap, requirements, personas, use cases, and UX work.",
+    "docs/product/ux": "UX prototypes, wireframes, and research notes.",
+    "docs/engineering": "Architecture and technical documentation.",
+    "docs/standards": "Canonical standards used by humans and agents.",
+    "docs/standards/engineering": "Engineering standards for code, APIs, data, security, testing, observability.",
+    "docs/standards/product": "Product documentation, UX, and acceptance criteria standards.",
+    "docs/standards/ai": "Agent, prompt, skill, tool-use, and context-management standards.",
+    "docs/standards/governance": "Decision, risk, release-readiness, and governance standards.",
+    "docs/templates": "Reusable templates for repeatable work products.",
+    "docs/decisions": "Architecture Decision Records and other durable decision records.",
+    "docs/operations": "Runbooks, deployment documentation, support model, and incident response.",
+    "docs/generated": "Durable generated documentation, such as API references or schema documentation.",
+    "docs/references": "Curated internal or upstream references for humans and agents."
+  },
+  "github_structure": {
+    ".github/copilot-instructions.md": "Primary repository-level instructions for GitHub Copilot.",
+    ".github/CODEOWNERS": "Default ownership rules for repository paths and reviews.",
+    ".github/dependabot.yml": "Automated dependency update configuration.",
+    ".github/prompts": "Repository-specific prompts used with GitHub Copilot or agent workflows.",
+    ".github/agents": "Repository-specific agents.",
+    ".github/skills": "Repository-specific skills that agents can use.",
+    ".github/instructions": "Optional supplemental Copilot instruction files (.instructions.md).",
+    ".github/workflows": "GitHub Actions workflows.",
+    ".github/ISSUE_TEMPLATE": "Issue templates.",
+    ".github/pull_request_template.md": "Pull request template."
+  },
+  "agents_structure": {
+    ".agents/.gitkeep": "Placeholder when .agents/ is intentionally scaffolded before it contains a reusable asset file.",
+    ".agents/agents": "Reusable cross-project agent definitions.",
+    ".agents/agents/.gitkeep": "Placeholder when .agents/agents/ is intentionally scaffolded before it contains an agent file.",
+    ".agents/skills": "Reusable cross-project agent skills.",
+    ".agents/skills/.gitkeep": "Placeholder when .agents/skills/ is intentionally scaffolded before it contains a skill folder."
+  },
+  "common_skills": {
+    "source_url": "https://github.com/scanady/nexus-skills.git",
+    "source_ref": "main",
+    "target_dir": ".agents/skills",
+    "skills": [
+      "agents-nexus-skills-manager",
+      "skill-architect",
+      "skill-evaluator",
+      "engineering-github-repo-standards",
+      "content-copy-clear-writing"
+    ]
+  },
+  "non_standard_paths": {
+    "/config": {
+      "issue": "Generic config folder violates placement principle",
+      "action": "Move tool configs to root, application config near consuming code in /src, infrastructure config to /infrastructure"
+    },
+    "/test": {
+      "issue": "Top-level test folder violates colocation principle",
+      "action": "Colocate tests with code under /src per placement rules"
+    },
+    "/tests": {
+      "issue": "Top-level tests folder violates colocation principle",
+      "action": "Colocate tests with code under /src per placement rules"
+    },
+    "/lib": {
+      "issue": "Non-standard library folder",
+      "action": "Reclassify to /src/common, /scripts, or /bin based on purpose"
+    },
+    "/tools": {
+      "issue": "Non-standard tools folder",
+      "action": "Reclassify to /scripts, /bin, or /src based on purpose"
+    },
+    "/assets": {
+      "issue": "Non-standard assets folder",
+      "action": "If documentation assets, move under /docs; if runtime assets, place near consuming code in /src"
+    },
+    "/build": {
+      "issue": "Build output at root should be ignored",
+      "action": "Add to .gitignore patterns; do not commit build outputs; do not add README files, .gitkeep files, or explanatory notes inside build outputs"
+    },
+    "/dist": {
+      "issue": "Distribution output at root should be ignored",
+      "action": "Add to .gitignore patterns; do not commit distribution outputs; do not add README files, .gitkeep files, or explanatory notes inside distribution outputs"
+    },
+    "/out": {
+      "issue": "Output folder at root should be ignored",
+      "action": "Add to .gitignore patterns; do not commit generated outputs; do not add README files, .gitkeep files, or explanatory notes inside generated outputs"
+    },
+    "/target": {
+      "issue": "Build target at root should be ignored",
+      "action": "Add to .gitignore patterns; do not commit build targets; do not add README files, .gitkeep files, or explanatory notes inside build targets"
+    },
+    "/venv": {
+      "issue": "Virtual environment folder should be ignored",
+      "action": "Add to .gitignore patterns; do not commit virtual environments; do not add README files, .gitkeep files, or explanatory notes inside virtual environments"
+    },
+    "/logs": {
+      "issue": "Log folder should be ignored",
+      "action": "Add to .gitignore patterns; do not commit logs; do not add README files, .gitkeep files, or explanatory notes inside log folders"
+    },
+    "/coverage": {
+      "issue": "Coverage output folder should be ignored",
+      "action": "Add to .gitignore patterns; do not commit coverage outputs; do not add README files, .gitkeep files, or explanatory notes inside coverage outputs"
+    },
+    "/playwright-report": {
+      "issue": "Playwright report folder should be ignored",
+      "action": "Add to .gitignore patterns; do not commit test reports; do not add README files, .gitkeep files, or explanatory notes inside test reports"
+    },
+    "/test-results": {
+      "issue": "Test results folder should be ignored",
+      "action": "Add to .gitignore patterns; do not commit test results; do not add README files, .gitkeep files, or explanatory notes inside test result folders"
+    },
+    "/infra": {
+      "issue": "Non-standard infrastructure folder name",
+      "action": "Rename to /infrastructure"
+    },
+    "/.agents/prompts": {
+      "issue": "Prompts folder in .agents violates asset routing",
+      "action": "Move to /.github/prompts (repository-specific) or remove"
+    }
+  },
+  "optional_templates": {
+    "governance": {
+      "CONTRIBUTING.md": "assets/optional/governance/CONTRIBUTING.md",
+      "LICENSE": "assets/optional/governance/LICENSE",
+      "LICENSE_EE": "assets/optional/governance/LICENSE_EE",
+      "LICENSE_NOTICE.md": "assets/optional/governance/LICENSE_NOTICE.md",
+      "SECURITY.md": "assets/optional/governance/SECURITY.md",
+      "CHANGELOG.md": "assets/optional/governance/CHANGELOG.md"
+    }
+  },
+  "adoption_triggers": {
+    "CONTRIBUTING.md": "The project has governance, sharing, release, or contribution needs that require them. Use assets/optional/governance/CONTRIBUTING.md as the template.",
+    "LICENSE": "The project has an approved project license. Use assets/optional/governance/LICENSE as the placeholder template only when the license text is not yet final.",
+    "LICENSE_EE": "The project has an approved enterprise or commercial license model. Use assets/optional/governance/LICENSE_EE as the placeholder template only when the license text is not yet final.",
+    "LICENSE_NOTICE.md": "The project needs a human-readable license summary. Use assets/optional/governance/LICENSE_NOTICE.md as the template.",
+    "SECURITY.md": "The project has security reporting or supported-version needs. Use assets/optional/governance/SECURITY.md as the template.",
+    "CHANGELOG.md": "The project tracks release-visible changes. Use assets/optional/governance/CHANGELOG.md as the template.",
+    ".env.example": "The project has environment variables that contributors need documented.",
+    "src/": "The repository contains code, executables, automation, or infrastructure definitions.",
+    "bin/": "The repository contains code, executables, automation, or infrastructure definitions.",
+    "scripts/": "The repository contains code, executables, automation, or infrastructure definitions.",
+    "infrastructure/": "The repository contains code, executables, automation, or infrastructure definitions.",
+    ".github/workflows/": "The repository is ready to automate CI/CD, review ownership, dependency management, or contribution workflows.",
+    ".github/CODEOWNERS": "The repository is ready to automate CI/CD, review ownership, dependency management, or contribution workflows.",
+    "dependabot.yml": "The repository is ready to automate CI/CD, review ownership, dependency management, or contribution workflows.",
+    ".github/ISSUE_TEMPLATE/": "The repository is ready to automate CI/CD, review ownership, dependency management, or contribution workflows.",
+    ".github/pull_request_template.md": "The repository is ready to automate CI/CD, review ownership, dependency management, or contribution workflows.",
+    ".github/prompts/": "Repository-specific AI assets have been created and will be maintained.",
+    ".github/agents/": "Repository-specific AI assets have been created and will be maintained.",
+    ".github/skills/": "Repository-specific AI assets have been created and will be maintained.",
+    ".github/instructions/": "Repository-specific AI assets have been created and will be maintained.",
+    ".agents/": "Reusable cross-project agent assets exist and need a portable home.",
+    "docs/design/": "That class of documentation is being actively authored.",
+    "docs/product/": "That class of documentation is being actively authored.",
+    "docs/engineering/": "That class of documentation is being actively authored.",
+    "docs/standards/": "That class of documentation is being actively authored.",
+    "docs/templates/": "That class of documentation is being actively authored.",
+    "docs/decisions/": "That class of documentation is being actively authored.",
+    "docs/operations/": "That class of documentation is being actively authored.",
+    "docs/generated/": "That class of documentation is being actively authored.",
+    "docs/references/": "That class of documentation is being actively authored.",
+    "output/": "The team explicitly wants committed placeholders for local generated output.",
+    "scratchpad/": "The team explicitly wants committed placeholders for local temporary work."
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Experiment Record",
+  "type": "object",
+  "required": [
+    "experiment_id",
+    "run_id",
+    "parent_experiment_id",
+    "parent_commit",
+    "hypothesis",
+    "status",
+    "timestamps"
+  ],
+  "properties": {
+    "experiment_id": {
+      "type": "string",
+      "pattern": "^exp-[0-9]{4,}$"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "parent_experiment_id": {
+      "type": ["string", "null"]
+    },
+    "parent_commit": {
+      "type": "string"
+    },
+    "target_component": {
+      "type": "string"
+    },
+    "hypothesis": {
+      "type": "object",
+      "required": ["statement"],
+      "properties": {
+        "id": { "type": "string" },
+        "statement": { "type": "string" },
+        "expected_effect": { "type": "string" },
+        "risks": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "falsification_conditions": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "files_changed": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "patch_hash": {
+      "type": "string"
+    },
+    "model_metadata": {
+      "type": "object",
+      "properties": {
+        "agent": { "type": "string" },
+        "model": { "type": "string" }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "platform": { "type": "string" },
+        "python_version": { "type": "string" },
+        "git_commit": { "type": "string" },
+        "git_branch": { "type": "string" }
+      }
+    },
+    "evaluator_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["evaluator", "status"],
+        "properties": {
+          "evaluator": { "type": "string" },
+          "type": { "type": "string", "enum": ["gate", "metric", "check"] },
+          "status": { "type": "string" },
+          "value": { "type": "number" },
+          "unit": { "type": "string" },
+          "trials": {
+            "type": "array",
+            "items": { "type": "number" }
+          },
+          "variance_percent": { "type": "number" },
+          "duration_seconds": { "type": "number" }
+        }
+      }
+    },
+    "primary_metric": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "baseline": { "type": "number" },
+        "candidate": { "type": "number" },
+        "improvement_percent": { "type": "number" },
+        "variance_percent": { "type": "number" }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "properties": {
+        "vs_baseline": { "type": "object" },
+        "vs_parent": { "type": "object" }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "preparing",
+        "implementing",
+        "invalid",
+        "evaluating",
+        "rejected",
+        "neutral",
+        "retained",
+        "qualified",
+        "promoted",
+        "failed",
+        "interrupted"
+      ]
+    },
+    "rejection_reason": {
+      "type": ["string", "null"]
+    },
+    "lessons_learned": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "timestamps": {
+      "type": "object",
+      "required": ["started"],
+      "properties": {
+        "started": { "type": "string", "format": "date-time" },
+        "completed": { "type": "string", "format": "date-time" }
+      }
+    },
+    "resource_usage": {
+      "type": "object",
+      "properties": {
+        "duration_seconds": { "type": "number" },
+        "peak_memory_mb": { "type": "number" },
+        "cpu_seconds": { "type": "number" }
+      }
+    }
+  }
+}
