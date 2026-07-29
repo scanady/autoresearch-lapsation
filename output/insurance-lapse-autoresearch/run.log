@@ -1,31 +1,31 @@
-run started: 2026-04-07T04:14:27.165958+00:00
+run started: 2026-07-28T22:50:54.391274+00:00
 git branch: main
-git commit: b2af701
-description: Raise the compact HGB reranker blend weight to 0.20
+git commit: 0c74f19
+description: evolve: optimize primary_metric
 
-primary_metric: 0.822090
-auc_roc: 0.787869
-precision_at_top_decile: 0.901940
-training_seconds: 11.465
+primary_metric: 0.821956
+auc_roc: 0.787792
+precision_at_top_decile: 0.901670
+training_seconds: 45.642
 {
-  "experiment": 33,
-  "primary_metric": 0.82209,
-  "auc_roc": 0.787869,
-  "precision_at_top_decile": 0.90194,
-  "model_family": "hgb_compact_reranker",
-  "training_seconds": 11.465,
+  "experiment": 34,
+  "primary_metric": 0.821956,
+  "auc_roc": 0.787792,
+  "precision_at_top_decile": 0.90167,
+  "model_family": "hist_gradient_boosting",
+  "training_seconds": 45.642,
   "rows_used_for_training": 148448,
   "rows_used_for_validation": 37112,
   "memory_gb": 0.0,
   "gpu_util_pct": 0.0,
-  "throughput_rows_per_second": 12948.34,
-  "model_artifact_mb": 6.728,
+  "throughput_rows_per_second": 3252.43,
+  "model_artifact_mb": 6.726,
   "status": "discard",
-  "description": "Raise the compact HGB reranker blend weight to 0.20",
-  "train_script_sha256": "422fd939a4cf06876246847138344a0021bebcb90292dee2ed1c245957ae2dec",
+  "description": "evolve: optimize primary_metric",
+  "train_script_sha256": "893ceb79ec9321fd5761edddb45aea4b84077db071486bb4a87e67e743c2e89c",
   "runner": "insurance_lapse_autoresearch.run_experiment",
-  "git_commit": "b2af701",
+  "git_commit": "0c74f19",
   "git_branch": "main",
-  "started_at_utc": "2026-04-07T04:14:27.165958+00:00"
+  "started_at_utc": "2026-07-28T22:50:54.391274+00:00"
 }
-Wrote monitoring chart to /home/sean/_dev-other/autoresearch-lapsation/output/insurance-lapse-autoresearch/monitoring/metric_progression.png
+Wrote monitoring chart to C:\Users\t61hha6\_dev\autoresearch-lapsation\output\insurance-lapse-autoresearch\monitoring\metric_progression.png

@@ -1,0 +1,23 @@
+# Primary Objective Definition
+
+name: "primary_metric"
+description: "Maximize lapse prediction quality using 0.7 * AUC-ROC + 0.3 * precision_at_top_decile."
+
+primary_metric:
+  name: "primary_metric"
+  command: "set PYTHONPATH=src && c:/Users/t61hha6/_dev/autoresearch-lapsation/.venv/Scripts/python.exe -m insurance_lapse_autoresearch.run_experiment --description \"evolve: optimize primary_metric\""
+  result_path: ""
+  result_key: "primary_metric"
+  direction: maximize
+  unit: "score"
+
+minimum_improvement_percent: 0.05
+
+hard_gates:
+  - name: unit_tests
+    command: "c:/Users/t61hha6/_dev/autoresearch-lapsation/.venv/Scripts/python.exe -m pytest tests/test_train_unit.py -q"
+    expected: exit_code_0
+    description: "Focused train unit tests must pass"
+
+guardrails: []
+secondary_metrics: []

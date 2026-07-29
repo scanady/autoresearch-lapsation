@@ -1,13 +1,9 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
-import platform
-from importlib import metadata as importlib_metadata
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
@@ -19,13 +15,9 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW_DATA_PATH = ROOT / "data" / "Kaggle.csv"
 PROJECT_DATA_DIR = ROOT / "data" / PROJECT_SLUG
 OUTPUT_DIR = ROOT / "output" / PROJECT_SLUG
-EDA_DIR = OUTPUT_DIR / "eda"
 METADATA_PATH = PROJECT_DATA_DIR / "metadata.json"
 TRAIN_PATH = PROJECT_DATA_DIR / "train.csv"
 VAL_PATH = PROJECT_DATA_DIR / "val.csv"
-DATA_READINESS_REPORT_PATH = OUTPUT_DIR / "data-readiness-report.md"
-DATA_MANIFEST_PATH = OUTPUT_DIR / "data-manifest.md"
-ENVIRONMENT_MANIFEST_PATH = OUTPUT_DIR / "environment-manifest.json"
 
 RANDOM_SEED = 42
 VALIDATION_FRACTION = 0.2
@@ -75,15 +67,6 @@ CATEGORICAL_CODE_COLUMNS = [
 def ensure_directories() -> None:
     PROJECT_DATA_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    EDA_DIR.mkdir(parents=True, exist_ok=True)
-
-
-def sha256sum(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def precision_at_fraction(
@@ -237,141 +220,8 @@ def build_domain_features(frame: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, 
     return feature_frame, metadata
 
 
-def feature_auc_scan(feature_frame: pd.DataFrame, numeric_features: list[str]) -> list[tuple[str, float]]:
-    target = feature_frame["target_lapse"]
-    scores: list[tuple[str, float]] = []
-    for column in numeric_features:
-        values = feature_frame[column]
-        if values.nunique(dropna=False) <= 1:
-            continue
-        auc = roc_auc_score(target, values)
-        scores.append((column, float(max(auc, 1.0 - auc))))
-    scores.sort(key=lambda item: item[1], reverse=True)
-    return scores[:5]
-
-
 def write_metadata(metadata: dict[str, object]) -> None:
     METADATA_PATH.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
-
-
-def write_data_manifest(raw_frame: pd.DataFrame, train_frame: pd.DataFrame, val_frame: pd.DataFrame) -> None:
-    lines = [
-        f"# Data Manifest\n",
-        f"- Raw source: `data/Kaggle.csv`\n",
-        f"- Raw SHA-256: `{sha256sum(RAW_DATA_PATH)}`\n",
-        f"- Raw row count: `{len(raw_frame)}`\n",
-        f"- Processed training rows: `{len(train_frame)}`\n",
-        f"- Processed validation rows: `{len(val_frame)}`\n",
-        f"- Train split file: `data/{PROJECT_SLUG}/train.csv`\n",
-        f"- Validation split file: `data/{PROJECT_SLUG}/val.csv`\n",
-        f"- Split seed: `{RANDOM_SEED}`\n",
-        f"- Transform lineage: rename columns -> derive binary lapse target -> median impute `benefit` and `premium` -> add domain ratios / flags / issue-date features -> stratified split.\n",
-    ]
-    DATA_MANIFEST_PATH.write_text("".join(lines), encoding="utf-8")
-
-
-def write_environment_manifest() -> None:
-    manifest = {
-        "python_version": platform.python_version(),
-        "platform": platform.platform(),
-        "packages": {
-            package: importlib_metadata.version(package)
-            for package in ["joblib", "matplotlib", "numpy", "pandas", "scikit-learn"]
-        },
-        "random_seed": RANDOM_SEED,
-    }
-    ENVIRONMENT_MANIFEST_PATH.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-
-
-def plot_eda(raw_frame: pd.DataFrame, prepared_frame: pd.DataFrame) -> None:
-    status_counts = raw_frame["policy_status"].value_counts().sort_values(ascending=False)
-    fig, axes = plt.subplots(1, 3, figsize=(18, 5))
-
-    status_counts.plot(kind="bar", ax=axes[0], color="#2f6b7c")
-    axes[0].set_title("Policy Status Distribution")
-    axes[0].set_xlabel("status")
-    axes[0].set_ylabel("count")
-
-    axes[1].hist(prepared_frame["premium"], bins=40, color="#d28b36", alpha=0.9)
-    axes[1].set_title("Premium Distribution")
-    axes[1].set_xlabel("premium")
-
-    lapse_by_year = (
-        prepared_frame.groupby("policy_year", observed=False)["target_lapse"].mean().sort_index()
-    )
-    lapse_by_year.plot(kind="line", marker="o", ax=axes[2], color="#a02c5a")
-    axes[2].set_title("Lapse Rate by Policy Year")
-    axes[2].set_xlabel("policy_year")
-    axes[2].set_ylabel("lapse rate")
-    axes[2].set_ylim(0.0, 1.0)
-
-    fig.tight_layout()
-    fig.savefig(EDA_DIR / "eda_overview.png", dpi=150, bbox_inches="tight")
-    plt.close(fig)
-
-
-def write_data_readiness_report(
-    raw_frame: pd.DataFrame,
-    prepared_frame: pd.DataFrame,
-    train_frame: pd.DataFrame,
-    val_frame: pd.DataFrame,
-    metadata: dict[str, object],
-) -> None:
-    missing_pct = (raw_frame.isna().mean().sort_values(ascending=False) * 100).round(2)
-    top_missing = missing_pct[missing_pct > 0]
-    target_rate = raw_frame["target_lapse"].mean()
-    train_target_rate = train_frame["target_lapse"].mean()
-    val_target_rate = val_frame["target_lapse"].mean()
-    top_auc = feature_auc_scan(prepared_frame, metadata["numeric_features"])
-
-    lines = [
-        "# Data Readiness Report\n\n",
-        "## Dataset Profile\n",
-        f"- Rows: `{len(raw_frame)}`\n",
-        f"- Raw columns: `{len(raw_frame.columns)}`\n",
-        f"- Positive class definition: `policy_status == {POSITIVE_STATUS}`\n",
-        f"- Positive rate: `{target_rate:.4f}`\n",
-        f"- Train / validation split: `{len(train_frame)}` / `{len(val_frame)}` rows\n",
-        f"- Stratified target rates: train `{train_target_rate:.4f}`, validation `{val_target_rate:.4f}`\n\n",
-        "## EDA Findings\n",
-        f"- `POLICY STATUS` contains five states; the binary target maps only `Lapse` to positive and retains `Inforce`, `Surrender`, `Death`, and `Expired` as negatives.\n",
-        f"- Missingness is concentrated in `Premium` (`{missing_pct['premium']:.2f}%`) and `BENEFIT` (`{missing_pct['benefit']:.2f}%`).\n",
-        "- Categorical policy/channel fields are mostly low-to-moderate cardinality and are appropriate for compact encoded tree baselines.\n",
-        "- `issue_date` spans 97 monthly values, which supports coarse recency/seasonality features but not exact calendar-day modeling.\n\n",
-        "## Cleansing Decisions\n",
-        "- Rename source columns to snake_case once and keep that schema fixed across all experiments.\n",
-        "- Median-impute `benefit` and `premium`, and retain explicit missingness flags so the model can still exploit missingness as signal.\n",
-        "- Fill `substandard_risk` and `initial_benefit` nulls with zero because both fields behave as structural absence indicators.\n",
-        "- Parse `issue_date` using `%y-%b` and expose year / month / quarter as fixed categorical features.\n",
-        "- Remove `policy_status` from model inputs to prevent direct label leakage.\n\n",
-        "## Domain Features Locked Into Prepare\n",
-        "- `policy_months_in_force`: converts decimal policy year into approximate months in force.\n",
-        "- `premium_per_1k_benefit`: affordability proxy capturing premium intensity relative to insured benefit.\n",
-        "- `benefit_change_ratio`: change in current benefit relative to the initial benefit baseline.\n",
-        "- `advance_premium_flag`, `substandard_flag`, `has_initial_benefit`: domain-informed coverage and risk indicators.\n",
-        "- `channel_signature` and `policy_type_signature`: fixed interaction keys combining multi-column channel and product codes.\n\n",
-        "## Quality Gates\n",
-    ]
-    for column, pct in top_missing.items():
-        lines.append(f"- Missingness after fixed cleansing for `{column}` is `0.00%` in the cached training data; original raw missingness was `{pct:.2f}%`.\n")
-    lines.extend(
-        [
-            f"- Class imbalance is acceptable for ranking-style training: positive rate `{target_rate:.4f}` (~`{int(raw_frame['target_lapse'].sum())}` positives).\n",
-            f"- Split drift check passed on target rate: absolute delta between train and validation is `{abs(train_target_rate - val_target_rate):.6f}`.\n",
-            "- Leakage scan passed by construction because `policy_status` is removed from the features; strongest numeric single-feature AUCs are listed below for auditability.\n",
-        ]
-    )
-    for column, auc in top_auc:
-        lines.append(f"- Single-feature AUC proxy: `{column}` -> `{auc:.4f}`\n")
-    lines.extend(
-        [
-            "\n## Artifact Outputs\n",
-            f"- Cached train split: `data/{PROJECT_SLUG}/train.csv`\n",
-            f"- Cached validation split: `data/{PROJECT_SLUG}/val.csv`\n",
-            f"- EDA chart: `output/{PROJECT_SLUG}/eda/eda_overview.png`\n",
-        ]
-    )
-    DATA_READINESS_REPORT_PATH.write_text("".join(lines), encoding="utf-8")
 
 
 def prepare_dataset() -> dict[str, object]:
@@ -392,10 +242,6 @@ def prepare_dataset() -> dict[str, object]:
     train_frame.to_csv(TRAIN_PATH, index=False)
     val_frame.to_csv(VAL_PATH, index=False)
     write_metadata(metadata)
-    write_data_manifest(raw_frame, train_frame, val_frame)
-    write_environment_manifest()
-    plot_eda(raw_frame, prepared_frame)
-    write_data_readiness_report(raw_frame, prepared_frame, train_frame, val_frame, metadata)
 
     return {
         "train_rows": len(train_frame),

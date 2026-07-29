@@ -1,0 +1,104 @@
+# Evolve Configuration
+# This file is the main configuration for the Evolve skill.
+# Customize it for your repository.
+
+version: 1
+
+project:
+  name: "autoresearch-lapsation"
+
+runtime:
+  # "auto" resolves to platform-appropriate app data directory
+  # Override with an absolute path if needed
+  data_directory: auto
+
+scope:
+  # Files and directories that candidates may modify
+  mutable_paths:
+    - "src/insurance_lapse_autoresearch/train.py"
+  # Files and directories that must never be modified
+  protected_paths:
+    - ".evolve/"
+    - ".git/"
+    - "tests/"
+    - "src/insurance_lapse_autoresearch/prepare.py"
+  # Maximum files a single candidate patch may change
+  max_changed_files: 5
+  # Maximum total line changes (additions + deletions)
+  max_diff_lines: 250
+  # Whether candidates may add new dependencies
+  allow_new_dependencies: false
+
+commands:
+  # Shell command to build the project (empty string if no build step)
+  build: "c:/Users/t61hha6/_dev/autoresearch-lapsation/.venv/Scripts/python.exe -m pip install -e ."
+  # Shell command to run the test suite
+  test: "c:/Users/t61hha6/_dev/autoresearch-lapsation/.venv/Scripts/python.exe -m pytest tests/test_train_unit.py -q"
+
+objective:
+  primary:
+    name: "primary_metric"
+    command: "set PYTHONPATH=src && c:/Users/t61hha6/_dev/autoresearch-lapsation/.venv/Scripts/python.exe -m insurance_lapse_autoresearch.run_experiment --description \"evolve: optimize primary_metric\""
+    result_path: ""
+    result_key: "primary_metric"
+    direction: maximize  # or minimize
+    unit: "score"
+    minimum_improvement_percent: 0.05
+
+  hard_gates:
+    - name: unit_tests
+      command: "c:/Users/t61hha6/_dev/autoresearch-lapsation/.venv/Scripts/python.exe -m pytest tests/test_train_unit.py -q"
+      expected: exit_code_0
+  # Example:
+  # - name: unit_tests
+  #   command: "./adapters/test.sh"
+  #   expected: exit_code_0
+
+  secondary_metrics: []
+  # Example:
+  # - name: throughput
+  #   command: "./adapters/benchmark.sh --metric throughput"
+  #   direction: maximize
+  #   unit: "req/s"
+
+  guardrails: []
+  # Example:
+  # - name: memory_usage
+  #   metric: peak_memory_mb
+  #   direction: minimize
+  #   maximum_degradation_percent: 5
+
+search:
+  strategy: hill_climb
+  candidates_per_generation: 1
+  max_generations: 3
+  maximum_consecutive_failures: 5
+  # Maximum wall-clock minutes for the entire run
+  maximum_run_minutes: 360
+
+validation:
+  # Number of repeated evaluator runs for confidence
+  repeated_trials: 1
+  # Minimum improvement to retain a candidate
+  minimum_improvement_percent: 0.05
+  # Maximum acceptable variance between trials
+  maximum_variance_percent: 3
+
+execution:
+  # Sandbox mode: "none", "container", "process"
+  sandbox: none
+  # Whether candidate code may access the network
+  network_access: false
+  # Maximum minutes for a single experiment's evaluators
+  timeout_minutes: 15
+  # CPU core limit (0 = no limit)
+  cpu_limit: 0
+  # Memory limit in GB (0 = no limit)
+  memory_limit_gb: 0
+
+promotion:
+  create_candidate_branch: true
+  create_pull_request: false
+  automatically_merge: false
+  require_human_review: true
+  branch_prefix: "evolve"

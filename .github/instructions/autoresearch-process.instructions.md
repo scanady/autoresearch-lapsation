@@ -5,8 +5,10 @@ applyTo: "src/insurance_lapse_autoresearch/train.py"
 
 # Autoresearch Process Rules
 
-- Make one coherent experiment change at a time in `train.py`.
-- After changing `train.py`, run the experiment only through `PYTHONPATH=src python -m insurance_lapse_autoresearch.run_experiment --description "..."`.
-- Do not run inline Python probes, shell probes, or off-log metric checks to rank ideas during autoresearch.
-- Keep or discard using `results.jsonl`, `run.log`, and the criteria in `program.md`.
-- If the process needs to change, stop tuning `train.py` and update the process docs first.
+This file defines train.py-scoped autoresearch rules.
+
+- Canonical process authority: .evolve/charter.md and .evolve/evolve.yaml.
+- Keep train.py changes to one coherent experiment idea at a time.
+- Run real experiments only through PYTHONPATH=src python -m insurance_lapse_autoresearch.run_experiment --description "...".
+- Do not use side probes or off-log metric checks to rank ideas.
+- Keep or discard using output/insurance-lapse-autoresearch/results.jsonl and output/insurance-lapse-autoresearch/run.log plus evolve criteria.

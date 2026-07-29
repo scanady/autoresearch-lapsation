@@ -38,7 +38,7 @@ EXPERIMENT_CONFIG = {
         "learning_rate": 0.04,
         "max_depth": None,
         "max_iter": 650,
-        "max_leaf_nodes": 95,
+        "max_leaf_nodes": 110,
         "min_samples_leaf": 30,
         "l2_regularization": 0.25,
         "validation_fraction": 0.03,

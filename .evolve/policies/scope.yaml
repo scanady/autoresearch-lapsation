@@ -1,0 +1,15 @@
+# Scope Policy
+# Defines what the evolution process may and may not change.
+
+mutable_paths:
+  - "src/insurance_lapse_autoresearch/train.py"
+
+protected_paths:
+  - ".evolve/"
+  - ".git/"
+  - "tests/"
+  - "src/insurance_lapse_autoresearch/prepare.py"
+
+max_changed_files: 5
+max_diff_lines: 250
+allow_new_dependencies: false
