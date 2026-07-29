@@ -75,6 +75,21 @@ search:
   maximum_consecutive_failures: 5
   # Maximum wall-clock minutes for the entire run
   maximum_run_minutes: 360
+  mechanism_categories:
+    - hgb_hyperparameter
+    - model_family
+    - feature_transform
+    - ensemble_or_blend
+    - calibration_or_rerank
+    - training_subset_or_weighting
+    - simplification
+  max_consecutive_same_mechanism: 3
+  hgb_hyperparameter_rejection_pivot: 3
+  require_hypothesis_fields:
+    - category
+    - expected_mechanism
+    - differs_from_recent_failures
+    - rollback_condition
 
 validation:
   # Number of repeated evaluator runs for confidence

@@ -46,6 +46,26 @@ Iteratively improve insurance policy lapse prediction quality by maximizing `pri
 - Maximum acceptable variance: 3%
 - Hard gates: all must pass for retention
 
+## Search Discipline
+
+Each experiment must declare one mechanism category in its hypothesis:
+
+- hgb_hyperparameter
+- model_family
+- feature_transform
+- ensemble_or_blend
+- calibration_or_rerank
+- training_subset_or_weighting
+- simplification
+
+Do not run more than 3 consecutive experiments in the same mechanism category.
+
+After 3 rejected hgb_hyperparameter experiments, stop changing single HGB scalar parameters and move to feature_transform, ensemble_or_blend, calibration_or_rerank, training_subset_or_weighting, simplification, or model_family.
+
+Before each experiment, state the category, expected mechanism, why it differs from recent rejected experiments, and rollback condition.
+
+Rejected hypotheses must not be retried unless the new hypothesis changes the mechanism, not just the numeric value.
+
 ## Logging And Traceability
 
 - Every real experiment run must be executed through `insurance_lapse_autoresearch.run_experiment`.
