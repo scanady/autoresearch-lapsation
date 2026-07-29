@@ -33,7 +33,7 @@ commands:
   # Shell command to build the project (empty string if no build step)
   build: "c:/Users/t61hha6/_dev/autoresearch-lapsation/.venv/Scripts/python.exe -m pip install -e ."
   # Shell command to run the test suite
-  test: "c:/Users/t61hha6/_dev/autoresearch-lapsation/.venv/Scripts/python.exe -m pytest tests/test_train_unit.py -q"
+  test: "set PYTHONDONTWRITEBYTECODE=1 && c:/Users/t61hha6/_dev/autoresearch-lapsation/.venv/Scripts/python.exe -m pytest tests/test_train_unit.py -q"
 
 objective:
   primary:
@@ -47,7 +47,7 @@ objective:
 
   hard_gates:
     - name: unit_tests
-      command: "c:/Users/t61hha6/_dev/autoresearch-lapsation/.venv/Scripts/python.exe -m pytest tests/test_train_unit.py -q"
+      command: "set PYTHONDONTWRITEBYTECODE=1 && c:/Users/t61hha6/_dev/autoresearch-lapsation/.venv/Scripts/python.exe -m pytest tests/test_train_unit.py -q"
       expected: exit_code_0
   # Example:
   # - name: unit_tests

@@ -2,7 +2,7 @@ name: "unit_tests"
 type: gate
 description: "Focused unit tests for the training pipeline."
 
-command: "c:/Users/t61hha6/_dev/autoresearch-lapsation/.venv/Scripts/python.exe -m pytest tests/test_train_unit.py -q"
+command: "set PYTHONDONTWRITEBYTECODE=1 && c:/Users/t61hha6/_dev/autoresearch-lapsation/.venv/Scripts/python.exe -m pytest tests/test_train_unit.py -q"
 
 timeout_minutes: 10
 stage: focused_test
